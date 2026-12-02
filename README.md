@@ -1,4 +1,6 @@
-# Parking Master
+# Créneau
+
+Ancien nom : Parking Master. Le dossier et les clés de sauvegarde gardent l’ancien nom.
 
 Jeu de stationnement en 3D : on suit les chevrons verts posés au sol jusqu'à la place, puis on se gare sans toucher un obstacle. **20 niveaux** (4 lieux x 5 niveaux de plus en plus difficiles), des voitures et des piétons PNJ, des espaces serrés mais réalistes ; de 1 à 3 étoiles selon le temps (comme Car Parking Multiplayer).
 
@@ -29,7 +31,7 @@ Three.js r186 par import map, modules ES, sans build. Les voitures sont de vrais
 | | 4 · Le village alpin | compacte | ruelle enneigée, niche entre deux chalets |
 | | 5 · Le garage du téléphérique | SUV | creusé dans la roche, piliers, la place la plus serrée |
 
-Dans un lieu, les niveaux se débloquent dans l'ordre ; les quatre lieux sont ouverts dès le départ (onglets du menu).
+Dans un lieu, les niveaux se débloquent dans l'ordre ; les quatre lieux sont ouverts dès le départ (quatre rangées du plan de l'accueil).
 
 ## Règles
 
@@ -60,7 +62,7 @@ La caméra se rapproche quand un mur, un pilier ou un arbre passe derrière la v
 Servir le dossier `web/` puis ouvrir `loisirs/parking-master/index.html` (modules ES : le double-clic ne marche pas) :
 
 ```
-npx http-server . -p 5180 -c-1
+npx --yes http-server . -p 5180 -c-1 -o
 ```
 
 ## Tests
@@ -81,7 +83,7 @@ src/levels      levels (départ, route, place, temps d'étoiles) ; chaque niveau
 src/world       textures (canvas), kit (relief, ciel, arbres, rochers, herbes, voitures garées), common (squelette begin/finish, places),
                 parts (maisons, murs, étals, caravanes, tas de bois, tracteur...), npc (voitures et piétons PNJ), landscape (paysage),
                 garage (parking couvert), ville.js (rue), campagne.js, foret.js, montagne.js, scenes/<id>.js (un fichier par autre niveau)
-src/ui          hud, menus (onglets par lieu)
+src/ui          hud (signalétique, flèche de guidage), menus (plan de parking, pause, ticket, réglages)
 src/audio       sons synthétisés (moteur discret, avertissement, choc, réussite)
 src/main.js     boucle et enchaînement menu → niveau → résultats
 test/           logic.mjs, browser-check.js
@@ -98,7 +100,9 @@ test/           logic.mjs, browser-check.js
 
 Résumé de ce que fait le code, tenu à jour à chaque modification : le lire suffit pour vérifier une information sans relire tout le jeu.
 
-- **Menu** (`src/ui/menus.js`, `title`) : bloc titre commun `hk-brief` dans une carte `hk-card` sur fond `hk-scrim`, onglets des 4 lieux, liste des niveaux, pied Réglages + commandes (`GameSettings.foot`).
+- **Menu** (`src/ui/menus.js`) : accueil = plan de parking peint au sol (`title`, 4 rangées de 5 places, une place = un niveau, cône = niveau fermé, bouton « Jouer » = prochain niveau à faire) ; pause = barrière et borne (`pause`) ; résultat = ticket poinçonné (`result`) ; réglages = panneau de borne (`settings`, options de `assets/quality.js` écrites dans `Q`, volume).
+- **Chargement** (`menus.loading`, appelé par `start`) : ticket en cours d’impression pendant le chargement du décor ; le HUD n’apparaît qu’après. L’aide des touches s’efface après 8 s (`hud.js`, `hintT`).
+- **DA** (passe 2, plan d’architecte) : bitume très sombre, traits blancs fins, places numérotées ; places fermées atténuées avec cadenas au trait ; voitures au trait en vue de dessus. Accent jaune seulement sur la place à prendre et « Jouer ». Pause = borne sobre, sans barrière. Ticket de fin épuré. HUD en blocs fins (disques petits). Polices IBM Plex Sans et IBM Plex Mono (Google Fonts). Aucune image. Chargement : ticket en cours d’impression, sans barrière. Habillage du chargement et de la barre du site en fin de `style.css`, intégré aux sections. À vérifier au navigateur à 1366x768 et 390x844.
 - **Voitures** : `assets/models/npc/car-*.glb` (compact, coupe, hatchback, minivan, offroad, pickup, sedan, sport, suv, wagon) chargées par `src/car/model.js`, roues par `rigWheels` ; piétons `proportional_low_poly_man__free_download.glb` (`src/world/npc.js`).
 - **Caméras (C, `src/camera/rig.js`)** : Poursuite (distance 7,4, hauteur 2,9, champ 62°), Proche (5,2 ; 1,7 ; 66°), Haute (9 ; 17 ; 55°).
 - **Sauvegarde** : `parkingmaster.save.v1`.

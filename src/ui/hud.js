@@ -1,27 +1,39 @@
-/* Interface en jeu : chrono, étoiles encore possibles, vitesse (rouge au-delà du seuil de choc), messages. */
+/* Signalétique en jeu : chrono (disque), panneau lumineux « Place n/20 », étoiles encore possibles, vitesse (disque, rouge au-delà du seuil de choc), flèche de guidage, messages. */
 import { CRASH_KMH } from '../gameplay/run.js';
+import { LEVELS } from '../levels/levels.js';
 
 const $ = (id) => document.getElementById(id);
 export const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
+export const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.2 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+const starsHtml = (n) => [1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${STAR}</i>`).join('');
 
 export class Hud {
   constructor() {
     this.root = $('hud'); this.time = $('h-time'); this.speed = $('h-speed'); this.stars = $('h-stars'); this.hint = $('h-hint');
-    this.msg = $('h-msg'); this.lvl = $('h-lvl'); this.park = $('h-park'); this.bar = $('h-parkbar'); this.limit = $('h-limit'); this.flashEl = $('h-flash');
+    this.msg = $('h-msg'); this.lvl = $('h-lvl'); this.num = $('h-num'); this.park = $('h-park'); this.bar = $('h-parkbar'); this.limit = $('h-limit'); this.flashEl = $('h-flash');
+    this.arrowEl = $('h-arrow');
     this.msgT = 0; this.last = {};
   }
   show(level) {
     this.root.hidden = false;
+    this.num.textContent = String(LEVELS.indexOf(level) + 1).padStart(2, '0') + '/' + LEVELS.length;
     this.lvl.textContent = level.chapter + ' · ' + level.name;
     this.level = level;
-    this.hint.textContent = 'Z / ↑ avancer · S / ↓ freiner puis reculer · Q D / ← → tourner · Espace frein à main · C caméra · R recommencer';
-    this.hint.style.opacity = 1; this.hintT = 9;
+    this.hint.textContent = 'Z / ↑ avancer · S / ↓ freiner puis reculer · Q D / ← → tourner · Espace frein à main · C caméra · R recommencer · Échap pause';
+    this.hint.style.opacity = 1; this.hintT = 8;
     this.msg.textContent = ''; this.msg.className = '';
     this.flashEl.style.opacity = 0;
+    this.last = {};
   }
   hide() { this.root.hidden = true; }
+  unhide() { this.root.hidden = false; }
   toast(text, cls = '', secs = 2.2) { this.msg.textContent = text; this.msg.className = 'on ' + cls; this.msgT = secs; }
   flash() { this.flashEl.style.transition = 'none'; this.flashEl.style.opacity = 0.55; requestAnimationFrame(() => { this.flashEl.style.transition = 'opacity 1.2s'; this.flashEl.style.opacity = 0; }); }
+  /* rel : angle (rad) de la cible par rapport au cap, positif = à gauche ; null = flèche cachée */
+  arrow(rel, on) {
+    if (rel == null || !on) { this.arrowEl.style.display = 'none'; return; }
+    this.arrowEl.style.display = 'block'; this.arrowEl.style.transform = `rotate(${-rel}rad)`;
+  }
 
   update(dt, s) {
     if (this.msgT > 0 && (this.msgT -= dt) <= 0) this.msg.className = '';
@@ -33,7 +45,7 @@ export class Hud {
       this.speed.parentElement.className = 'spd' + (kmh >= CRASH_KMH ? ' red' : kmh >= CRASH_KMH - 3 ? ' amber' : '');
     }
     const st = s.stars;
-    if (st !== this.last.s) { this.stars.innerHTML = [1, 2, 3].map((i) => `<i class="${i <= st ? 'on' : ''}">★</i>`).join(''); this.last.s = st; }
+    if (st !== this.last.s) { this.stars.innerHTML = starsHtml(st); this.last.s = st; }
     const hint = st === 3 ? '3 étoiles avant ' + fmt(L.stars[0]) : st === 2 ? '2 étoiles avant ' + fmt(L.stars[1]) : '1 étoile';
     if (hint !== this.last.h) { $('h-starhint').textContent = hint; this.last.h = hint; }
     this.park.hidden = !(s.inside && s.state === 'driving');

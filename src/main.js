@@ -1,4 +1,4 @@
-/* Parking Master : boucle principale et enchaînement menu → niveau → résultats. Un fichier par système dans les sous-dossiers. */
+/* Créneau : boucle principale et enchaînement menu → niveau → résultats. Un fichier par système dans les sous-dossiers. */
 import * as THREE from 'three';
 import { poll, pressed, endFrame, inp } from './core/input.js';
 import { save, record } from './core/save.js';
@@ -11,6 +11,7 @@ import { Run, CRASH_KMH } from './gameplay/run.js';
 import { Hud } from './ui/hud.js';
 import { Menus } from './ui/menus.js';
 import { GameAudio } from './audio/audio.js';
+import { Q } from '../../../assets/quality.js';
 
 const BASE = { 'ville-1': './world/ville.js', 'campagne-1': './world/campagne.js', 'foret-1': './world/foret.js', 'montagne-1': './world/montagne.js' };
 const loadScene = (id) => import(BASE[id] || `./world/scenes/${id}.js`);
@@ -36,6 +37,7 @@ class Game {
     this.t = 0; this.last = performance.now(); this.timers = {};
     this.resize(); addEventListener('resize', () => this.resize());
     const unlock = () => this.audio.init(); addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+    document.getElementById('pause-btn').addEventListener('click', () => this.pause());
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'play' && this.run.state === 'driving') this.pause(); });
     this.boot();
     requestAnimationFrame((n) => this.loop(n));
@@ -84,14 +86,14 @@ class Game {
 
   async start(id) {
     const level = levelById(id);
-    this.mode = 'loading'; this.menus.hide(); this.hud.hide();
+    this.mode = 'loading'; this.menus.hide(); this.hud.hide(); this.menus.loading(); // écran de chargement : pas d'écran noir, HUD après le décor
     await this.load(level);
-    this.hud.show(level); this.mode = 'play';
+    this.menus.hide(); this.hud.show(level); this.mode = 'play';
   }
   restart() { return this.start(this.level.id); }
   toMenu() { this.mode = 'menu'; this.hud.hide(); this.menus.title(); }
-  pause() { if (this.mode !== 'play') return; this.mode = 'pause'; this.menus.pause(); }
-  resume() { this.mode = 'play'; this.menus.hide(); this.last = performance.now(); }
+  pause() { if (this.mode !== 'play') return; this.mode = 'pause'; this.hud.hide(); this.menus.pause(); }
+  resume() { this.mode = 'play'; this.menus.hide(); this.hud.unhide(); this.last = performance.now(); }
 
   onCrash(kmh, obj) {
     this.hud.toast(obj && obj.ped ? 'Piéton touché : niveau perdu' : `Choc à ${Math.round(kmh)} km/h (seuil ${CRASH_KMH}) : niveau perdu`, 'bad', 1.6);
@@ -124,12 +126,10 @@ class Game {
     run.update(dt, inp);
     this.car.update(ph, dt);
     this.guide.update(ph.x, ph.z, this.t);
-    const GS = window.GameSettings;
-    if (GS) { // guidage : chevrons au sol et/ou flèche en haut
-      this.guide.mesh.visible = GS.guide === 'sol' || GS.guide === 'both';
-      const g = this.guide, p = g.pts[Math.min(g.n - 1, g.idx + 6)];
-      GS.arrow(run.state === 'driving' || run.state === 'ready' ? Math.atan2(p.x - ph.x, p.z - ph.z) - ph.yaw : null);
-    }
+    // guidage (réglage Q.guide) : chevrons au sol et/ou flèche en haut
+    this.guide.mesh.visible = Q.guide === 'sol' || Q.guide === 'both';
+    const g = this.guide, p = g.pts[Math.min(g.n - 1, g.idx + 6)];
+    this.hud.arrow(run.state === 'driving' || run.state === 'ready' ? Math.atan2(p.x - ph.x, p.z - ph.z) - ph.yaw : null, Q.guide === 'haut' || Q.guide === 'both');
     this.marks.set(run.inside, run.progress);
     this.hud.update(dt, { time: run.time, kmh: Math.abs(ph.v) * 3.6, stars: run.stars, inside: run.inside, progress: run.progress, state: run.state });
     this.place.update?.(dt, { x: ph.x, z: ph.z, v: ph.v, yaw: ph.yaw });
