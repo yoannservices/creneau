@@ -59,7 +59,7 @@ La caméra se rapproche quand un mur, un pilier ou un arbre passe derrière la v
 
 ## Lancer
 
-Servir le dossier `web/` puis ouvrir `loisirs/parking-master/index.html` (modules ES : le double-clic ne marche pas) :
+Servir le dossier `web/` puis ouvrir `loisirs/creneau/index.html` (modules ES : le double-clic ne marche pas) :
 
 ```
 npx --yes http-server . -p 5180 -c-1 -o
@@ -68,7 +68,7 @@ npx --yes http-server . -p 5180 -c-1 -o
 ## Tests
 
 - `node test/logic.mjs` : physique (accélération, freinage, marche arrière, rayon de braquage), collisions, détection de la place, cohérence des 20 niveaux et des étoiles. Sans rendu.
-- Dans le navigateur (le décor a besoin de Three.js) : `const { check } = await import('/loisirs/parking-master/test/browser-check.js'); await check();` ou `check(['ville-3'])`. Pour chaque niveau : départ libre, voiture dans la place sans contact, route libre d'obstacle fixe, PNJ qui ne bloquent pas la place, stationnement réussi.
+- Dans le navigateur (le décor a besoin de Three.js) : `const { check } = await import('/loisirs/creneau/test/browser-check.js'); await check();` ou `check(['ville-3'])`. Pour chaque niveau : départ libre, voiture dans la place sans contact, route libre d'obstacle fixe, PNJ qui ne bloquent pas la place, stationnement réussi.
 - Le panneau navigateur caché ne fait pas avancer `requestAnimationFrame` : appeler `window.__pm.updatePlay(dt)` à la main pour simuler une partie.
 - Pour vérifier la syntaxe, copier un fichier en `.mjs` avant `node --check` (sur `.js`, Node 24 ne signale pas toutes les erreurs).
 

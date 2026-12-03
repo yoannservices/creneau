@@ -1,5 +1,5 @@
 /* Vérification des niveaux dans le navigateur (le décor a besoin de Three.js et du canvas) :
-   const { check } = await import('/loisirs/parking-master/test/browser-check.js'); await check(['ville-2']);   // sans argument : tous les niveaux
+   const { check } = await import('/loisirs/creneau/test/browser-check.js'); await check(['ville-2']);   // sans argument : tous les niveaux
    Pour chaque niveau : départ libre, voiture entrant dans la place sans contact, route libre de tout obstacle, PNJ sans blocage de la place,
    réussite du stationnement et choc fort (perdu) / léger (avertissement) simulés. */
 export async function check(ids) {
