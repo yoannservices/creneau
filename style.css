@@ -186,3 +186,7 @@ html.ui-mini body:not(.home) .ui-bar { opacity: 0; pointer-events: none; visibil
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- 2026-12-11 : sombre, calme, élégant ---------- */
+:root{--bg:#11141a;--asphalt:#151a22;--panel:#171c25;--line:#272e3b;--line-dim:#202632;--text-dim:#8b96a8;--accent:#a8bfe0}
+button{border-radius:10px}

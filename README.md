@@ -1,4 +1,4 @@
-# Créneau
+# Stationnement – Créneau
 
 Ancien nom : Parking Master. Le dossier et les clés de sauvegarde gardent l’ancien nom.
 
@@ -59,7 +59,7 @@ La caméra se rapproche quand un mur, un pilier ou un arbre passe derrière la v
 
 ## Lancer
 
-Servir le dossier `web/` puis ouvrir `loisirs/creneau/index.html` (modules ES : le double-clic ne marche pas) :
+Servir le dossier `web/` puis ouvrir `loisirs/stationnement-creneau/index.html` (modules ES : le double-clic ne marche pas) :
 
 ```
 npx --yes http-server . -p 5180 -c-1 -o
@@ -68,7 +68,7 @@ npx --yes http-server . -p 5180 -c-1 -o
 ## Tests
 
 - `node test/logic.mjs` : physique (accélération, freinage, marche arrière, rayon de braquage), collisions, détection de la place, cohérence des 20 niveaux et des étoiles. Sans rendu.
-- Dans le navigateur (le décor a besoin de Three.js) : `const { check } = await import('/loisirs/creneau/test/browser-check.js'); await check();` ou `check(['ville-3'])`. Pour chaque niveau : départ libre, voiture dans la place sans contact, route libre d'obstacle fixe, PNJ qui ne bloquent pas la place, stationnement réussi.
+- Dans le navigateur (le décor a besoin de Three.js) : `const { check } = await import('/loisirs/stationnement-creneau/test/browser-check.js'); await check();` ou `check(['ville-3'])`. Pour chaque niveau : départ libre, voiture dans la place sans contact, route libre d'obstacle fixe, PNJ qui ne bloquent pas la place, stationnement réussi.
 - Le panneau navigateur caché ne fait pas avancer `requestAnimationFrame` : appeler `window.__pm.updatePlay(dt)` à la main pour simuler une partie.
 - Pour vérifier la syntaxe, copier un fichier en `.mjs` avant `node --check` (sur `.js`, Node 24 ne signale pas toutes les erreurs).
 
@@ -110,3 +110,7 @@ Résumé de ce que fait le code, tenu à jour à chaque modification : le lire s
 ## Crédits des modèles 3D
 
 Voitures : Generic passenger car pack par Comrade1280 (Sketchfab, CC-BY 4.0). Piétons : Proportional Low Poly Man par Robin Butler. Voir `assets/models/CREDITS.md`.
+
+
+## Interface (2026-12-11)
+Thème sombre et calme (bloc daté à la fin de la feuille de style).

@@ -53,7 +53,7 @@ export class Menus {
     document.body.classList.add('home'); // la barre du site reste accessible sur l'accueil
     const next = LEVELS.find((L) => unlocked(L) && !save.best[L.id]) || LEVELS.find((L) => unlocked(L)) || LEVELS[0];
     const plan = el('div', 'plan');
-    const top = el('header', 'plan-top', `<div class="brand"><span class="eyebrow">Plan du parking</span><h1>${NAME}</h1><p>Choisis une place. Chaque place est un niveau.</p></div>`);
+    const top = el('header', 'plan-top', `<div class="brand"><span class="eyebrow">Plan du parking</span><h1><small class="genre" style="display:block;font-size:max(14px,.32em);letter-spacing:.04em;line-height:1.6">Stationnement</small>${NAME}</h1><p>Choisis une place. Chaque place est un niveau.</p></div>`);
     top.append(this.button('Réglages', () => this.settings(() => this.title())), this.button('Jouer', () => this.g.start(next.id), 'primary'));
     const lot = el('div', 'lot');
     CHAPTERS.forEach((ch, ci) => {
